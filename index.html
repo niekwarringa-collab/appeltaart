@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Appeltaart Oma Warringa</title>
+
+  <!-- iPhone web-app instellingen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Appeltaart">
+  <meta name="theme-color" content="#f7efe3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1915" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" id="touchIcon" href="">
+
+  <style>
+    :root {
+      --bg: #f7efe3;
+      --card: #fffaf3;
+      --text: #3b2a1e;
+      --muted: #8a7462;
+      --accent: #b5562b;
+      --accent-soft: #f1d9c4;
+      --green: #5f8a3a;
+      --line: #e8d8c4;
+      --tip: #fff1c9;
+      --tip-border: #e9c46a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1915;
+        --card: #2a231d;
+        --text: #f3e7d9;
+        --muted: #b09a86;
+        --accent: #e0814f;
+        --accent-soft: #4a3326;
+        --green: #93c46a;
+        --line: #3d332b;
+        --tip: #3a311c;
+        --tip-border: #8a6f2a;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 90px) env(safe-area-inset-left);
+    }
+
+    header { text-align: center; padding: 28px 20px 10px; }
+    header .emoji { font-size: 56px; line-height: 1; }
+    header h1 {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 30px;
+      margin: 10px 0 2px;
+    }
+    header p { margin: 0; color: var(--muted); font-style: italic; }
+
+    .meta {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 16px 4px;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+
+    main { max-width: 640px; margin: 0 auto; padding: 0 14px; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin: 16px 0;
+    }
+    h2 {
+      font-family: "Georgia", serif;
+      font-size: 22px;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--accent);
+      margin: 18px 0 6px;
+    }
+
+    ul.check, ol.steps { list-style: none; margin: 0; padding: 0; }
+
+    ul.check li, ol.steps li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    ul.check li:last-child, ol.steps li:last-child { border-bottom: none; }
+
+    .box {
+      flex: 0 0 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      color: white;
+      transition: background .15s;
+    }
+    li.done .box { background: var(--green); border-color: var(--green); }
+    li.done .box::after { content: "✓"; }
+    li.done .txt { text-decoration: line-through; opacity: .5; }
+
+    .amount { font-weight: 700; white-space: nowrap; }
+    .note { display: block; color: var(--muted); font-size: 14px; }
+
+    ol.steps li .num {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+    ol.steps li.done .num { background: var(--green); color: white; }
+
+    .tip {
+      background: var(--tip);
+      border-left: 4px solid var(--tip-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+    .tip b { color: var(--accent); }
+
+    .guide {
+      display: inline-block;
+      font-size: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 1px 6px;
+      margin-left: 4px;
+      vertical-align: middle;
+      font-weight: 600;
+    }
+
+    .summary {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 10px 0 4px;
+      font-size: 14px;
+    }
+
+    .progress {
+      height: 6px;
+      background: var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .progress div {
+      height: 100%;
+      background: var(--green);
+      width: 0;
+      transition: width .3s;
+    }
+    .progress-label { font-size: 13px; color: var(--muted); }
+
+    .toolbar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      padding: 10px 12px calc(env(safe-area-inset-bottom) + 10px);
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      z-index: 10;
+    }
+    .toolbar button {
+      flex: 1;
+      max-width: 200px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .toolbar button.active { background: var(--accent); color: white; }
+    #timerDisplay { font-variant-numeric: tabular-nums; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 10px 20px 30px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="emoji">🍎🥧</div>
+  <h1>Appeltaart</h1>
+  <p>naar het recept van Oma Warringa</p>
+</header>
+
+<div class="meta">
+  <span class="chip">🍰 1 taart</span>
+  <span class="chip">⭕ Ø 24 cm</span>
+  <span class="chip">🔥 180 °C</span>
+  <span class="chip">⏱️ 75 min</span>
+</div>
+
+<main>
+
+  <!-- INGREDIËNTEN -->
+  <section>
+    <h2>🧺 Ingrediënten</h2>
+    <span class="progress-label">Tik om af te vinken wat je klaar hebt staan</span>
+
+    <div class="summary">🥚 Je hebt in totaal <b>2 eieren</b> nodig: één voor het deeg en één om in te lakken.</div>
+
+    <h3>Deeg</h3>
+    <ul class="check">
+      <li><span class="box"></span><span class="txt"><span class="amount">300 g</span> zelfrijzend bakmeel</span></li>
+      <li><span class="box"></span><span class="txt"><span class="amount">200 g</span> boter <span class="note">roomboter of Blue Band</span></span></li>
+      <li><span class="box"></span><span class="txt"><span class="amount">160 g</span> witte basterdsuiker</span></li>
+      <li><span class="box"></span><span class="txt"><span class="amount">1 zakje</span> vanillesuiker</span></li>
+      <li><span class="box"></span><span class="txt"><span class="amount">1</span> ei</span></li>
+    </ul>
+
+    <h3>Vulling</h3>
+    <ul class="check">
+      <li><span class="box"></span><span class="txt"><span class="amount">1 kg</span> appels <span class="note">goudrenet of elstar. Na schillen en klokhuis eruit blijft er ± 600 g over.</span></span></li>
+      <li><span class="box"></span><span class="txt"><span class="amount">70 g</span> rozijnen</span></li>
+      <li><span class="box"></span><span class="txt"><span class="amount">1 lepel</span> paneermeel <span class="note">voor op de bodem</span></span></li>
+    </ul>
+
+    <h3>Afwerking</h3>
+    <ul class="check">
+      <li><span class="box"></span><span class="txt"><span class="amount">1</span> ei + <span class="amount">scheutje</span> melk <span class="note">om in te lakken vóór het bakken</span></span></li>
+      <li><span class="box"></span><span class="txt"><span class="amount">1 potje</span> abrikozenjam <span class="note">om in te lakken als de taart uit de oven komt</span></span></li>
+    </ul>
+
+    <h3>Extra</h3>
+    <ul class="check">
+      <li><span class="box"></span><span class="txt">Boter en bloem <span class="note">om de vorm in te vetten</span></span></li>
+      <li><span class="box"></span><span class="txt">Wat bakmeel <span class="note">voor het aanrecht en je handen</span></span></li>
+    </ul>
+  </section>
+
+  <!-- BENODIGDHEDEN -->
+  <section>
+    <h2>🥄 Benodigdheden</h2>
+    <ul class="check">
+      <li><span class="box"></span><span class="txt">Springvorm <span class="note">Ø ± 24 cm</span></span></li>
+      <li><span class="box"></span><span class="txt">Weegschaal</span></li>
+      <li><span class="box"></span><span class="txt">Mes (voor de appels en de boter)</span></li>
+      <li><span class="box"></span><span class="txt">Deegroller</span></li>
+      <li><span class="box"></span><span class="txt">Bakje + vork (om te klutsen)</span></li>
+      <li><span class="box"></span><span class="txt">Kwast (om in te lakken)</span></li>
+    </ul>
+  </section>
+
+  <!-- BEREIDING -->
+  <section>
+    <h2>👩‍🍳 Bereiding</h2>
+    <div class="progress"><div id="progressBar"></div></div>
+    <span class="progress-label" id="progressLabel"></span>
+
+    <h3>1 · Voorbereiden</h3>
+    <ol class="steps">
+      <li><span class="num"></span><span class="txt">Verwarm de oven voor op <b>180 °C</b>.</span></li>
+      <li><span class="num"></span><span class="txt">Schil de appels, haal het klokhuis eruit en snijd ze in stukjes of partjes.</span></li>
+      <li><span class="num"></span><span class="txt">Vet de springvorm in met boter. Doe er wat bloem in en draai de vorm rond, zodat de binnenkant helemaal bedekt is. Tik de losse bloem eruit.</span></li>
+    </ol>
+
+    <h3>2 · Het deeg</h3>
+    <ol class="steps">
+      <li><span class="num"></span><span class="txt">Weeg 300 g zelfrijzend bakmeel af en schep het op een bult. Meng het zakje vanillesuiker erdoor.</span></li>
+      <li><span class="num"></span><span class="txt">Weeg 160 g witte basterdsuiker af en doe dat er ook op.</span></li>
+      <li><span class="num"></span><span class="txt">Maak een kuiltje in de bult en breek het eerste ei erin.</span></li>
+      <li><span class="num"></span><span class="txt">Husselen tot alles een beetje gemengd is.</span></li>
+      <li><span class="num"></span><span class="txt">Weeg 200 g boter af, doe die op de bult en husselen en snijden maar, tot de boter in kleine stukjes door het meel zit.</span></li>
+      <li><span class="num"></span><span class="txt">Kneed alles tot een gladde deegbol.</span></li>
+      <li><span class="num"></span><span class="txt">Verdeel het deeg: ongeveer ⅔ voor de bodem en ⅓ voor de bovenkant. <span class="guide">richtlijn</span></span></li>
+    </ol>
+
+    <h3>3 · De bodem</h3>
+    <ol class="steps">
+      <li><span class="num"></span><span class="txt">Doe wat bakmeel aan je handen en leg het grootste stuk deeg in de vorm.</span></li>
+      <li><span class="num"></span><span class="txt">Druk het deeg uit over de bodem en tegen de rand omhoog.</span></li>
+      <li><span class="num"></span><span class="txt">Strooi 1 lepel paneermeel over de bodem.
+        <div class="tip">💡 <b>Waarom?</b> Zo worden de appels en de bodem niet nat.</div>
+      </span></li>
+    </ol>
+
+    <h3>4 · De vulling</h3>
+    <ol class="steps">
+      <li><span class="num"></span><span class="txt">Leg een laag appels in de vorm, netjes verdeeld tot aan de rand. De bodem moet helemaal bedekt zijn.
+        <div class="tip">👵 <b>Oma:</b> "Niet te precies over doen, als het maar afdekt."</div>
+      </span></li>
+      <li><span class="num"></span><span class="txt">Strooi de 70 g rozijnen erover.</span></li>
+      <li><span class="num"></span><span class="txt">Leg de rest van de appels er als tweede laag bovenop.</span></li>
+    </ol>
+
+    <h3>5 · De bovenkant</h3>
+    <ol class="steps">
+      <li><span class="num"></span><span class="txt">Strooi wat bakmeel op het aanrecht en rol het overgebleven deeg uit met de deegroller.</span></li>
+      <li><span class="num"></span><span class="txt">Snijd lange repen, zo lang dat ze diagonaal over de hele taart passen. Leg ze kruislings over de appels.</span></li>
+      <li><span class="num"></span><span class="txt">Rol van het restje deeg een lange sliert en leg die helemaal rond langs de rand van de vorm.</span></li>
+    </ol>
+
+    <h3>6 · Inlakken &amp; bakken</h3>
+    <ol class="steps">
+      <li><span class="num"></span><span class="txt">Breek het tweede ei in een bakje, doe er een beetje melk bij (op gevoel) en klop het los met een vork.</span></li>
+      <li><span class="num"></span><span class="txt">Lak de bovenkant van de taart in met de kwast.
+        <div class="tip">👵 <b>Oma (2025):</b> "Een beetje flinke laag erop!"</div>
+      </span></li>
+      <li><span class="num"></span><span class="txt">Bak de taart <b>75 minuten</b> op <b>180 °C</b>, tot hij goudbruin is.
+        <span class="note">Start de timer onderaan.</span></span></li>
+    </ol>
+
+    <h3>7 · Afmaken</h3>
+    <ol class="steps">
+      <li><span class="num"></span><span class="txt">Haal de taart uit de oven en lak hem meteen, nog warm, in met abrikozenjam. Gebruik daarvoor de kwast.
+        <div class="tip">💡 <b>Tip:</b> Spoel de kwast eerst af na het ei. Is de jam erg stijf? Roer hem dan even los of warm hem kort op.</div>
+      </span></li>
+      <li><span class="num"></span><span class="txt">Laat de taart in de vorm afkoelen voordat je hem eruit haalt. Eet smakelijk! 🍰</span></li>
+    </ol>
+  </section>
+
+</main>
+
+<footer>
+  Met liefde doorgegeven, van Oma Warringa aan de hele familie ❤️
+</footer>
+
+<div class="toolbar">
+  <button id="wakeBtn">☀️ Scherm aan</button>
+  <button id="timerBtn"><span id="timerDisplay">⏱️ Timer</span></button>
+  <button id="resetBtn">↺ Opnieuw</button>
+</div>
+
+<script>
+  // ====== Instellingen ======
+  const BAKTIJD_MINUTEN = 75;
+  const STORAGE_KEY = "appeltaart-oma-warringa-v3";
+
+  // ====== Afvinken + opslaan ======
+  const items = [...document.querySelectorAll("ul.check li, ol.steps li")];
+  const steps = [...document.querySelectorAll("ol.steps li")];
+
+  steps.forEach((li, i) => li.querySelector(".num").textContent = i + 1);
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) {}
+  const done = new Set(saved.done || []);
+
+  items.forEach((li, i) => {
+    if (done.has(i)) li.classList.add("done");
+    li.addEventListener("click", () => {
+      li.classList.toggle("done");
+      li.classList.contains("done") ? done.add(i) : done.delete(i);
+      save();
+      updateProgress();
+    });
+  });
+
+  function save() {
+    saved.done = [...done];
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+  }
+
+  function updateProgress() {
+    const n = steps.filter(li => li.classList.contains("done")).length;
+    document.getElementById("progressBar").style.width = (n / steps.length * 100) + "%";
+    document.getElementById("progressLabel").textContent =
+      n === steps.length ? "Klaar! Eet smakelijk 🎉" : `${n} van ${steps.length} stappen gedaan`;
+  }
+  updateProgress();
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("Alles weer uitvinken en opnieuw beginnen?")) return;
+    done.clear();
+    items.forEach(li => li.classList.remove("done"));
+    stopTimer();
+    save();
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // ====== Scherm aan houden ======
+  const wakeBtn = document.getElementById("wakeBtn");
+  let wakeLock = null;
+  let wantWake = false;
+  const NO_WAKE_MSG = "Je toestel ondersteunt dit niet. Tip: zet tijdelijk 'Automatisch slot' uit bij Instellingen › Beeldscherm en helderheid.";
+
+  function setWakeUI(on) {
+    wakeBtn.classList.toggle("active", on);
+    wakeBtn.textContent = on ? "☀️ Scherm blijft aan" : "☀️ Scherm aan";
+  }
+
+  async function requestWake() {
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      setWakeUI(true);
+      wakeLock.addEventListener("release", () => { if (!wantWake) setWakeUI(false); });
+    } catch (e) {
+      wantWake = false;
+      setWakeUI(false);
+      alert(NO_WAKE_MSG);
+    }
+  }
+
+  wakeBtn.addEventListener("click", async () => {
+    if (!("wakeLock" in navigator)) { alert(NO_WAKE_MSG); return; }
+    if (wantWake) {
+      wantWake = false;
+      if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+      setWakeUI(false);
+    } else {
+      wantWake = true;
+      requestWake();
+    }
+  });
+
+  // Na terugkeren in de app opnieuw aanvragen (iOS laat hem los bij wegschakelen)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && wantWake && (!wakeLock || wakeLock.released)) {
+      requestWake();
+    }
+  });
+
+  // ====== Baktimer ======
+  const timerBtn = document.getElementById("timerBtn");
+  const timerDisplay = document.getElementById("timerDisplay");
+  let tick = null;
+  let audioCtx = null;
+
+  function startTimer(endTime) {
+    saved.timerEnd = endTime;
+    save();
+    timerBtn.classList.add("active");
+    clearInterval(tick);
+    tick = setInterval(updateTimer, 1000);
+    updateTimer();
+  }
+
+  function stopTimer() {
+    clearInterval(tick);
+    delete saved.timerEnd;
+    save();
+    timerBtn.classList.remove("active");
+    timerDisplay.textContent = "⏱️ Timer";
+  }
+
+  function updateTimer() {
+    const left = Math.round((saved.timerEnd - Date.now()) / 1000);
+    if (left <= 0) {
+      stopTimer();
+      timerDisplay.textContent = "🔔 Klaar!";
+      beep();
+      setTimeout(() => alert("De taart is klaar! Vergeet de abrikozenjam niet 🥧"), 100);
+      return;
+    }
+    const m = Math.floor(left / 60), s = left % 60;
+    timerDisplay.textContent = `⏱️ ${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.4, 0.8].forEach(t => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880;
+        o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.3, audioCtx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.3);
+        o.start(audioCtx.currentTime + t);
+        o.stop(audioCtx.currentTime + t + 0.3);
+      });
+    } catch (e) {}
+  }
+
+  timerBtn.addEventListener("click", () => {
+    // Audio "ontgrendelen" op iOS (moet bij een tik gebeuren)
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch (e) {}
+
+    if (saved.timerEnd) {
+      if (confirm("Timer stoppen?")) stopTimer();
+      return;
+    }
+    const min = prompt("Hoeveel minuten moet de taart bakken?", BAKTIJD_MINUTEN);
+    const n = parseInt(min, 10);
+    if (n > 0) startTimer(Date.now() + n * 60000);
+  });
+
+  // Lopende timer herstellen na heropenen
+  if (saved.timerEnd) {
+    if (saved.timerEnd > Date.now()) startTimer(saved.timerEnd);
+    else { delete saved.timerEnd; save(); }
+  }
+
+  // ====== App-icoon voor het beginscherm ======
+  (function makeIcon() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 180;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#f1d9c4";
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.font = "110px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🥧", 90, 98);
+    document.getElementById("touchIcon").href = c.toDataURL("image/png");
+  })();
+</script>
+</body>
+</html>
