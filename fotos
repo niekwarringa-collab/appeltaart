@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Familiefoto's · Appeltaart Oma Warringa</title>
+
+  <!-- iPhone web-app instellingen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Appeltaart">
+  <meta name="theme-color" content="#f7efe3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1915" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" id="touchIcon" href="">
+
+  <style>
+    :root {
+      --bg: #f7efe3;
+      --card: #fffaf3;
+      --text: #3b2a1e;
+      --muted: #8a7462;
+      --accent: #b5562b;
+      --accent-soft: #f1d9c4;
+      --green: #5f8a3a;
+      --line: #e8d8c4;
+      --tip: #fff1c9;
+      --tip-border: #e9c46a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1915;
+        --card: #2a231d;
+        --text: #f3e7d9;
+        --muted: #b09a86;
+        --accent: #e0814f;
+        --accent-soft: #4a3326;
+        --green: #93c46a;
+        --line: #3d332b;
+        --tip: #3a311c;
+        --tip-border: #8a6f2a;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 30px) env(safe-area-inset-left);
+    }
+
+    .back {
+      display: inline-block;
+      margin: 14px 16px 0;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    header { text-align: center; padding: 10px 20px 6px; }
+    header .emoji { font-size: 48px; line-height: 1; }
+    header h1 {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 28px;
+      margin: 8px 0 2px;
+    }
+    header p { margin: 0; color: var(--muted); font-style: italic; }
+
+    main { max-width: 640px; margin: 0 auto; padding: 0 14px; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin: 16px 0;
+    }
+    h2 {
+      font-family: "Georgia", serif;
+      font-size: 20px;
+      margin: 0 0 10px;
+    }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+    input[type="text"] {
+      width: 100%;
+      font: inherit;
+      font-size: 16px; /* voorkomt inzoomen op iPhone */
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    input[type="file"] {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      padding: 10px;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    button.primary {
+      width: 100%;
+      margin-top: 16px;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--accent);
+      color: white;
+    }
+    button.primary:disabled { opacity: .5; }
+
+    .status { margin-top: 10px; font-size: 14px; min-height: 20px; }
+    .status.ok { color: var(--green); font-weight: 600; }
+    .status.err { color: #c0392b; font-weight: 600; }
+
+    .notice {
+      background: var(--tip);
+      border-left: 4px solid var(--tip-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin: 16px 0;
+    }
+
+    .count { color: var(--muted); font-size: 14px; margin: -4px 0 12px; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .foto {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .foto button.thumb {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: var(--accent-soft);
+      aspect-ratio: 1;
+    }
+    .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .foto .info { padding: 8px 10px 10px; font-size: 13px; }
+    .foto .info strong { display: block; font-size: 14px; }
+    .foto .info .cap { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+    .foto .info .date { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .empty { text-align: center; color: var(--muted); padding: 20px 0; }
+
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+      z-index: 50;
+      color: white;
+      text-align: center;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 100%; max-height: 75vh; border-radius: 8px; }
+    #lightbox .lb-info { margin-top: 12px; font-size: 15px; overflow-wrap: anywhere; }
+    #lightbox .lb-hint { margin-top: 8px; font-size: 12px; opacity: .6; }
+  </style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Terug naar het recept</a>
+
+<header>
+  <div class="emoji">📸</div>
+  <h1>Familiefoto's</h1>
+  <p>van de taart, de gezelligheid en het bakken</p>
+</header>
+
+<main>
+
+  <div class="notice" id="configNotice" style="display:none">
+    ⚙️ De fotopagina is nog niet gekoppeld. Vul bovenin <code>fotos.html</code> de gegevens van Supabase in (zie de uitleg).
+  </div>
+
+  <section>
+    <h2>Foto's toevoegen</h2>
+    <form id="uploadForm">
+      <label for="naam">Jouw naam</label>
+      <input type="text" id="naam" maxlength="40" placeholder="Bijvoorbeeld: Tante Anja" autocomplete="given-name">
+
+      <label for="bijschrift">Bijschrift <small>(niet verplicht)</small></label>
+      <input type="text" id="bijschrift" maxlength="200" placeholder="Bijvoorbeeld: Eerste keer gelukt!">
+
+      <label for="bestanden">Kies foto's</label>
+      <input type="file" id="bestanden" accept="image/*" multiple>
+
+      <button type="submit" class="primary" id="uploadBtn">📤 Foto's uploaden</button>
+      <div class="status" id="status"></div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Fotocollectie</h2>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">Er staan nog geen foto's. Wees de eerste! 🥧</div>
+  </section>
+
+</main>
+
+<div id="lightbox">
+  <img id="lbImg" alt="">
+  <div class="lb-info" id="lbInfo"></div>
+  <div class="lb-hint">Tik ergens om te sluiten · Houd de foto ingedrukt om hem te bewaren</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ====== Vul hier je Supabase-gegevens in (zie uitleg stap 3) ======
+  const SUPABASE_URL = "JOUW-PROJECT-URL";
+  const SUPABASE_KEY = "JOUW-PUBLISHABLE-KEY";
+  // =================================================================
+
+  const BUCKET = "fotos";
+  const NAAM_KEY = "appeltaart-fotos-naam";
+  const $ = id => document.getElementById(id);
+
+  let sb = null;
+
+  function setStatus(tekst, soort) {
+    const el = $("status");
+    el.textContent = tekst;
+    el.className = "status" + (soort ? " " + soort : "");
+  }
+
+  // Foto verkleinen vóór uploaden (spaart data en opslagruimte)
+  async function verkleinen(file, maxZijde, kwaliteit) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = url;
+      });
+      const schaal = Math.min(1, maxZijde / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.naturalWidth * schaal);
+      canvas.height = Math.round(img.naturalHeight * schaal);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      return await new Promise((resolve, reject) =>
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error("Verkleinen mislukt")), "image/jpeg", kwaliteit));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function publiekeUrl(pad) {
+    return sb.storage.from(BUCKET).getPublicUrl(pad).data.publicUrl;
+  }
+
+  function datumTekst(iso) {
+    try {
+      return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+    } catch (e) { return ""; }
+  }
+
+  // ====== Collectie laden ======
+  async function laadFotos() {
+    const { data, error } = await sb.from("fotos").select("*").order("created_at", { ascending: false }).limit(300);
+    const grid = $("grid");
+    grid.innerHTML = "";
+    if (error) {
+      console.error(error);
+      $("count").textContent = "";
+      $("empty").style.display = "block";
+      $("empty").textContent = "De foto's konden niet geladen worden. Probeer het later nog eens.";
+      return;
+    }
+    $("empty").textContent = "Er staan nog geen foto's. Wees de eerste! 🥧";
+    $("empty").style.display = data.length ? "none" : "block";
+    $("count").textContent = data.length ? `${data.length} foto${data.length === 1 ? "" : "'s"}` : "";
+
+    data.forEach(f => {
+      const kaart = document.createElement("div");
+      kaart.className = "foto";
+
+      const knop = document.createElement("button");
+      knop.type = "button";
+      knop.className = "thumb";
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = "Foto van " + f.naam;
+      img.src = publiekeUrl("klein/" + f.pad);
+      knop.appendChild(img);
+      knop.addEventListener("click", () => openLightbox(f));
+
+      const info = document.createElement("div");
+      info.className = "info";
+      const naam = document.createElement("strong");
+      naam.textContent = f.naam;
+      info.appendChild(naam);
+      if (f.bijschrift) {
+        const cap = document.createElement("span");
+        cap.className = "cap";
+        cap.textContent = f.bijschrift;
+        info.appendChild(cap);
+      }
+      const datum = document.createElement("span");
+      datum.className = "date";
+      datum.textContent = datumTekst(f.created_at);
+      info.appendChild(datum);
+
+      kaart.appendChild(knop);
+      kaart.appendChild(info);
+      grid.appendChild(kaart);
+    });
+  }
+
+  // ====== Grote weergave ======
+  function openLightbox(f) {
+    $("lbImg").src = publiekeUrl("groot/" + f.pad);
+    $("lbImg").alt = "Foto van " + f.naam;
+    $("lbInfo").textContent = f.naam + (f.bijschrift ? " · " + f.bijschrift : "");
+    $("lightbox").classList.add("open");
+  }
+  function sluitLightbox() {
+    $("lightbox").classList.remove("open");
+    $("lbImg").src = "";
+  }
+  $("lightbox").addEventListener("click", sluitLightbox);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") sluitLightbox(); });
+
+  // ====== Uploaden ======
+  $("uploadForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!sb) return;
+
+    const naam = $("naam").value.trim();
+    const bijschrift = $("bijschrift").value.trim();
+    const bestanden = [...$("bestanden").files];
+
+    if (!naam) { setStatus("Vul eerst je naam in 🙂", "err"); $("naam").focus(); return; }
+    if (!bestanden.length) { setStatus("Kies eerst een of meer foto's.", "err"); return; }
+
+    try { localStorage.setItem(NAAM_KEY, naam); } catch (e) {}
+
+    $("uploadBtn").disabled = true;
+    let gelukt = 0, mislukt = 0;
+
+    for (let i = 0; i < bestanden.length; i++) {
+      setStatus(`Foto ${i + 1} van ${bestanden.length} uploaden…`);
+      try {
+        const groot = await verkleinen(bestanden[i], 1600, 0.82);
+        const klein = await verkleinen(bestanden[i], 500, 0.8);
+        const bestandsnaam = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const opties = { contentType: "image/jpeg", cacheControl: "31536000" };
+
+        let r = await sb.storage.from(BUCKET).upload("groot/" + bestandsnaam, groot, opties);
+        if (r.error) throw r.error;
+        r = await sb.storage.from(BUCKET).upload("klein/" + bestandsnaam, klein, opties);
+        if (r.error) throw r.error;
+
+        const ins = await sb.from("fotos").insert({ naam, bijschrift: bijschrift || null, pad: bestandsnaam });
+        if (ins.error) throw ins.error;
+        gelukt++;
+      } catch (err) {
+        console.error(err);
+        mislukt++;
+      }
+    }
+
+    $("uploadBtn").disabled = false;
+    $("bestanden").value = "";
+    $("bijschrift").value = "";
+
+    if (mislukt === 0) setStatus(`Gelukt! ${gelukt} foto${gelukt === 1 ? "" : "'s"} toegevoegd 🎉`, "ok");
+    else setStatus(`${gelukt} gelukt, ${mislukt} mislukt. Probeer de mislukte foto('s) nog eens.`, "err");
+
+    laadFotos();
+  });
+
+  // ====== Starten ======
+  try { $("naam").value = localStorage.getItem(NAAM_KEY) || ""; } catch (e) {}
+
+  const geconfigureerd = !SUPABASE_URL.startsWith("JOUW") && !SUPABASE_KEY.startsWith("JOUW");
+  if (!geconfigureerd) {
+    $("configNotice").style.display = "block";
+    $("uploadBtn").disabled = true;
+  } else if (!window.supabase) {
+    setStatus("Kon de fotodienst niet laden. Controleer je internetverbinding en ververs de pagina.", "err");
+    $("uploadBtn").disabled = true;
+  } else {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    laadFotos();
+  }
+
+  // ====== App-icoon voor het beginscherm ======
+  (function makeIcon() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 180;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#f1d9c4";
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.font = "110px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🥧", 90, 98);
+    $("touchIcon").href = c.toDataURL("image/png");
+  })();
+</script>
+</body>
+</html>
